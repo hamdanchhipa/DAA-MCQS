@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Design & Analysis of Algorithms</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#0a0e1a;
+    --surface:#111827;
+    --card:#16213e;
+    --accent:#00d4ff;
+    --accent2:#ff6b35;
+    --accent3:#7c3aed;
+    --text:#e2e8f0;
+    --muted:#64748b;
+    --green:#10b981;
+    --red:#ef4444;
+    --yellow:#f59e0b;
+    --border:#1e293b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+  /* Background pattern */
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 20%,rgba(0,212,255,.07) 0%,transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(124,58,237,.07) 0%,transparent 50%);pointer-events:none;z-index:0;}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;gap:1rem;height:60px;}
+  .nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;color:var(--accent);letter-spacing:.05em;margin-right:auto;}
+  .nav-btn{background:none;border:1px solid var(--border);color:var(--muted);padding:.4rem 1rem;border-radius:6px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.85rem;transition:all .2s;}
+  .nav-btn:hover,.nav-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.05);}
+  .nav-btn.test-btn{border-color:var(--accent2);color:var(--accent2);}
+  .nav-btn.test-btn:hover{background:rgba(255,107,53,.1);}
+
+  /* HERO */
+  .hero{position:relative;z-index:1;text-align:center;padding:4rem 2rem 3rem;}
+  .hero-tag{display:inline-block;font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.15em;color:var(--accent);border:1px solid rgba(0,212,255,.3);padding:.3rem .8rem;border-radius:20px;margin-bottom:1.5rem;}
+  .hero h1{font-family:'Syne',sans-serif;font-size:clamp(2rem,5vw,3.5rem);font-weight:800;line-height:1.1;background:linear-gradient(135deg,#fff 0%,var(--accent) 50%,var(--accent3) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.5rem;}
+  .hero .subtitle{font-size:.95rem;color:var(--muted);margin-bottom:.5rem;}
+  .hero .made-by{font-family:'Space Mono',monospace;font-size:.75rem;color:var(--accent2);opacity:.8;}
+
+  /* PAGES */
+  .page{display:none;position:relative;z-index:1;}
+  .page.active{display:block;}
+
+  /* STUDY GUIDE */
+  .study-container{max-width:900px;margin:0 auto;padding:1.5rem 1.5rem 4rem;}
+  .topic-card{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:1.5rem;overflow:hidden;}
+  .topic-header{padding:1.2rem 1.5rem;cursor:pointer;display:flex;align-items:center;gap:1rem;border-bottom:1px solid transparent;transition:all .2s;}
+  .topic-header:hover{background:rgba(255,255,255,.03);}
+  .topic-header.open{border-bottom-color:var(--border);}
+  .topic-num{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--accent);background:rgba(0,212,255,.1);padding:.3rem .6rem;border-radius:4px;white-space:nowrap;}
+  .topic-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;flex:1;}
+  .topic-arrow{color:var(--muted);transition:transform .3s;font-size:1.2rem;}
+  .topic-header.open .topic-arrow{transform:rotate(90deg);}
+  .topic-body{display:none;padding:1.5rem;}
+  .topic-body.open{display:block;}
+  .topic-body h3{font-family:'Syne',sans-serif;font-size:.95rem;color:var(--accent);margin:1.2rem 0 .6rem;font-weight:700;}
+  .topic-body h3:first-child{margin-top:0;}
+  .topic-body p{font-size:.9rem;line-height:1.8;color:#cbd5e1;margin-bottom:.8rem;}
+  .topic-body ul{padding-left:1.2rem;margin-bottom:.8rem;}
+  .topic-body li{font-size:.9rem;line-height:1.7;color:#cbd5e1;margin-bottom:.3rem;}
+  .code-box{background:#0d1117;border:1px solid var(--border);border-radius:8px;padding:1rem 1.2rem;font-family:'Space Mono',monospace;font-size:.78rem;color:#a5f3fc;margin:.8rem 0;line-height:1.8;overflow-x:auto;white-space:pre;}
+  .formula{background:rgba(124,58,237,.1);border-left:3px solid var(--accent3);padding:.7rem 1rem;border-radius:0 6px 6px 0;margin:.8rem 0;font-family:'Space Mono',monospace;font-size:.8rem;color:#c4b5fd;}
+  .tip-box{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:8px;padding:.8rem 1rem;margin:.8rem 0;font-size:.85rem;color:#6ee7b7;}
+  .tip-box::before{content:'💡 ';font-size:.9rem;}
+  .warn-box{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:.8rem 1rem;margin:.8rem 0;font-size:.85rem;color:#fcd34d;}
+  .warn-box::before{content:'⚠️ ';}
+  table{width:100%;border-collapse:collapse;margin:.8rem 0;font-size:.82rem;}
+  th{background:rgba(0,212,255,.1);color:var(--accent);padding:.6rem .8rem;text-align:left;font-family:'Space Mono',monospace;font-size:.72rem;}
+  td{padding:.55rem .8rem;border-bottom:1px solid var(--border);color:#cbd5e1;}
+  tr:hover td{background:rgba(255,255,255,.02);}
+
+  /* MCQ BANK */
+  .mcq-container{max-width:900px;margin:0 auto;padding:1.5rem 1.5rem 4rem;}
+  .mcq-filter{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem;}
+  .filter-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:.4rem .9rem;border-radius:20px;cursor:pointer;font-size:.8rem;transition:all .2s;}
+  .filter-btn:hover,.filter-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.05);}
+  .mcq-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.2rem 1.4rem;margin-bottom:1rem;}
+  .mcq-qnum{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--muted);margin-bottom:.5rem;}
+  .mcq-q{font-size:.9rem;font-weight:500;color:var(--text);margin-bottom:.8rem;line-height:1.6;}
+  .mcq-options{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;}
+  .mcq-opt{padding:.5rem .8rem;border-radius:6px;font-size:.82rem;border:1px solid var(--border);color:#94a3b8;cursor:pointer;transition:all .2s;background:rgba(255,255,255,.02);}
+  .mcq-opt:hover{border-color:var(--accent);color:var(--text);}
+  .mcq-opt.correct{border-color:var(--green);color:var(--green);background:rgba(16,185,129,.08);}
+  .mcq-opt.wrong{border-color:var(--red);color:var(--red);background:rgba(239,68,68,.08);}
+  .mcq-ans-tag{display:inline-block;margin-top:.6rem;font-size:.75rem;color:var(--green);font-family:'Space Mono',monospace;}
+  .topic-badge{display:inline-block;font-size:.65rem;font-family:'Space Mono',monospace;padding:.2rem .5rem;border-radius:3px;background:rgba(124,58,237,.15);color:#a78bfa;margin-left:.5rem;}
+
+  /* TEST MODE */
+  .test-container{max-width:800px;margin:0 auto;padding:1.5rem 1.5rem 4rem;}
+  .test-start-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2.5rem;text-align:center;}
+  .test-start-card h2{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;margin-bottom:.5rem;}
+  .test-start-card p{color:var(--muted);font-size:.9rem;margin-bottom:.3rem;}
+  .test-info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.5rem 0;}
+  .test-info-item{background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.15);border-radius:8px;padding:1rem;}
+  .test-info-item .val{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--accent);}
+  .test-info-item .lbl{font-size:.75rem;color:var(--muted);margin-top:.2rem;}
+  .btn-primary{display:inline-block;background:linear-gradient(135deg,var(--accent),var(--accent3));color:#fff;border:none;padding:.8rem 2.5rem;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:all .2s;letter-spacing:.05em;}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,212,255,.25);}
+  .btn-secondary{display:inline-block;background:var(--card);color:var(--text);border:1px solid var(--border);padding:.7rem 1.8rem;border-radius:8px;font-family:'Syne',sans-serif;font-weight:600;font-size:.9rem;cursor:pointer;transition:all .2s;margin:.5rem;}
+  .btn-secondary:hover{border-color:var(--accent2);color:var(--accent2);}
+
+  /* TIMER BAR */
+  .test-header{display:flex;align-items:center;gap:1rem;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.4rem;margin-bottom:1.5rem;}
+  .timer-display{font-family:'Space Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--accent2);min-width:70px;}
+  .timer-display.urgent{color:var(--red);animation:blink 1s infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.5;}}
+  .progress-bar{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent3));border-radius:4px;transition:width 1s linear;}
+  .q-counter{font-family:'Space Mono',monospace;font-size:.8rem;color:var(--muted);}
+
+  /* TEST QUESTION */
+  .test-q-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.8rem;}
+  .test-q-num{font-family:'Space Mono',monospace;font-size:.72rem;color:var(--muted);margin-bottom:.8rem;}
+  .test-q-text{font-size:1rem;font-weight:500;line-height:1.7;margin-bottom:1.3rem;}
+  .test-options{display:flex;flex-direction:column;gap:.7rem;}
+  .test-opt{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px;padding:.85rem 1.1rem;cursor:pointer;font-size:.9rem;color:#cbd5e1;transition:all .2s;text-align:left;display:flex;align-items:center;gap:.8rem;}
+  .test-opt:hover:not(.locked){border-color:var(--accent);color:var(--text);background:rgba(0,212,255,.05);}
+  .test-opt.selected{border-color:var(--accent3);color:#c4b5fd;background:rgba(124,58,237,.08);}
+  .test-opt.correct{border-color:var(--green);color:var(--green);background:rgba(16,185,129,.08);}
+  .test-opt.wrong{border-color:var(--red);color:var(--red);background:rgba(239,68,68,.08);}
+  .opt-letter{font-family:'Space Mono',monospace;font-size:.75rem;min-width:22px;height:22px;border-radius:4px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;font-weight:700;}
+  .test-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.2rem;}
+  .btn-nav{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.6rem 1.4rem;border-radius:7px;cursor:pointer;font-size:.85rem;transition:all .2s;}
+  .btn-nav:hover{border-color:var(--accent);color:var(--accent);}
+  .btn-nav:disabled{opacity:.3;cursor:not-allowed;}
+  .btn-submit{background:var(--accent2);color:#fff;border:none;padding:.6rem 1.6rem;border-radius:7px;cursor:pointer;font-weight:700;font-size:.85rem;}
+  .btn-submit:hover{background:#ff5a1f;}
+
+  /* RESULTS */
+  .result-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;text-align:center;margin-bottom:1.5rem;}
+  .score-ring{width:140px;height:140px;border-radius:50%;background:conic-gradient(var(--accent) var(--pct),var(--border) 0);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;position:relative;}
+  .score-ring::before{content:'';position:absolute;inset:12px;border-radius:50%;background:var(--card);}
+  .score-num{position:relative;font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--text);}
+  .score-label{font-size:.9rem;color:var(--muted);margin-bottom:.3rem;}
+  .result-stats{display:flex;justify-content:center;gap:2rem;margin:1rem 0;}
+  .rstat{text-align:center;}
+  .rstat .v{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;}
+  .rstat .l{font-size:.75rem;color:var(--muted);}
+  .result-list{max-height:400px;overflow-y:auto;}
+  .result-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;margin-bottom:.8rem;text-align:left;}
+  .result-item.wrong-item{border-color:rgba(239,68,68,.3);}
+  .result-item.correct-item{border-color:rgba(16,185,129,.3);}
+  .ri-status{font-size:.75rem;font-family:'Space Mono',monospace;margin-bottom:.4rem;}
+  .ri-status.c{color:var(--green);}
+  .ri-status.w{color:var(--red);}
+  .ri-q{font-size:.88rem;font-weight:500;margin-bottom:.4rem;line-height:1.5;}
+  .ri-your{font-size:.8rem;color:var(--red);}
+  .ri-correct{font-size:.8rem;color:var(--green);}
+
+  /* Scrollbar */
+  ::-webkit-scrollbar{width:6px;height:6px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+  @media(max-width:600px){
+    .mcq-options{grid-template-columns:1fr;}
+    .test-info-grid{grid-template-columns:1fr;}
+    nav{padding:0 1rem;gap:.5rem;}
+    .nav-logo{font-size:.8rem;}
+    .nav-btn{padding:.35rem .6rem;font-size:.75rem;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">DAA // CS</div>
+  <button class="nav-btn active" onclick="showPage('home')">Home</button>
+  <button class="nav-btn" onclick="showPage('study')">📚 Study</button>
+  <button class="nav-btn" onclick="showPage('mcqs')">❓ MCQs</button>
+  <button class="nav-btn test-btn" onclick="showPage('test')">🎯 Test</button>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-tag">MIDTERM PREP 2024</div>
+    <h1>Design & Analysis<br>of Algorithms</h1>
+    <p class="subtitle">Complete Study Guide + MCQ Bank + Timed Test</p>
+    <p class="made-by">Made by Hamdan Adnan</p>
+  </div>
+  <div style="max-width:700px;margin:0 auto;padding:0 1.5rem 4rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;">
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;text-align:center;cursor:pointer;" onclick="showPage('study')">
+      <div style="font-size:2rem;margin-bottom:.5rem;">📚</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:.3rem;">Study Guide</div>
+      <div style="font-size:.8rem;color:var(--muted);">All topics explained simply</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;text-align:center;cursor:pointer;" onclick="showPage('mcqs')">
+      <div style="font-size:2rem;margin-bottom:.5rem;">❓</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:.3rem;">MCQ Bank</div>
+      <div style="font-size:.8rem;color:var(--muted);">160+ questions with answers</div>
+    </div>
+    <div style="background:var(--card);border:1px solid rgba(255,107,53,.3);border-radius:12px;padding:1.5rem;text-align:center;cursor:pointer;" onclick="showPage('test')">
+      <div style="font-size:2rem;margin-bottom:.5rem;">🎯</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:.3rem;">Take Test</div>
+      <div style="font-size:.8rem;color:var(--muted);">40 MCQs · 25 min timer</div>
+    </div>
+  </div>
+</div>
+
+<!-- STUDY PAGE -->
+<div id="page-study" class="page">
+<div class="study-container">
+  <div style="margin-bottom:1.5rem;">
+    <div class="hero-tag">STUDY GUIDE</div>
+    <h2 style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;margin-top:.5rem;">Every Topic — Explained Simply 🧠</h2>
+  </div>
+
+  <!-- TOPIC 1 -->
+  <div class="topic-card">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="topic-num">01</span>
+      <span class="topic-title">Introduction to Algorithm Analysis</span>
+      <span class="topic-arrow">▶</span>
+    </div>
+    <div class="topic-body">
+      <h3>What is an Algorithm?</h3>
+      <p>An algorithm is a <strong>step-by-step recipe</strong> to solve a problem. Just like a cooking recipe tells you exactly what to do — algorithms tell a computer exactly what to do. The goal of algorithm analysis is to figure out <em>how fast</em> and <em>how much memory</em> an algorithm uses.</p>
+      <h3>Why Analyze Algorithms?</h3>
+      <ul>
+        <li>Different algorithms can solve the same problem but at very different speeds</li>
+        <li>We want to pick the BEST one, especially when data gets huge (millions of items)</li>
+        <li>We measure <strong>Time Complexity</strong> (speed) and <strong>Space Complexity</strong> (memory)</li>
+      </ul>
+      <h3>Polynomial vs Non-Polynomial</h3>
+      <p><strong>Polynomial time</strong> = fast enough to be practical. Examples: O(n), O(n²), O(n³). These grow like powers of n.</p>
+      <p><strong>Non-Polynomial time</strong> = too slow for large inputs. Examples: O(2ⁿ), O(n!). These are called <em>intractable</em>.</p>
+      <div class="formula">Polynomial: n, n², n³, n log n  ← PRACTICAL
+Non-Polynomial: 2ⁿ, n!  ← IMPRACTICAL for large n</div>
+      <div class="tip-box">Think of non-polynomial like trying every combination of a password. If password is 50 chars long, 2^50 tries = impossible!</div>
+    </div>
+  </div>
+
+  <!-- TOPIC 2 -->
+  <div class="topic-card">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="topic-num">02</span>
+      <span class="topic-title">Growth of Functions & Asymptotic Notations</span>
+      <span class="topic-arrow">▶</span>
+    </div>
+    <div class="topic-body">
+      <h3>What is Growth of a Function?</h3>
+      <p>As input n gets bigger, how does the algorithm's time grow? This is "growth of function". We ignore constants and small terms because we care about big picture behaviour.</p>
+      <h3>Big-O (Upper Bound) — "At Most"</h3>
+      <p>f(n) = O(g(n)) means f grows <strong>at most as fast as</strong> g. It's the worst case ceiling.</p>
+      <div class="formula">f(n) = O(g(n)) means: ∃ c > 0, n₀ such that f(n) ≤ c·g(n) for all n ≥ n₀</div>
+      <p><em>Example:</em> 3n² + 5n + 2 = O(n²). We drop the 3 and lower terms.</p>
+      <h3>Big-Ω (Lower Bound) — "At Least"</h3>
+      <p>f(n) = Ω(g(n)) means f grows <strong>at least as fast as</strong> g. Best case floor.</p>
+      <div class="formula">f(n) = Ω(g(n)) means: ∃ c > 0, n₀ such that f(n) ≥ c·g(n) for all n ≥ n₀</div>
+      <h3>Big-Θ (Tight Bound) — "Exactly"</h3>
+      <p>f(n) = Θ(g(n)) means f grows <strong>exactly as fast</strong> as g. Both upper AND lower bound. Most precise!</p>
+      <div class="formula">f(n) = Θ(g(n)) means: f(n) = O(g(n)) AND f(n) = Ω(g(n))</div>
+      <div class="tip-box">Big-Θ is the tightest/most informative. If exam asks "tight bound" → always Θ!</div>
+      <h3>Efficiency Classes (slowest to fastest growing)</h3>
+      <table>
+        <tr><th>Notation</th><th>Name</th><th>Example Algorithm</th></tr>
+        <tr><td>O(1)</td><td>Constant</td><td>Array access</td></tr>
+        <tr><td>O(log n)</td><td>Logarithmic</td><td>Binary Search</td></tr>
+        <tr><td>O(n)</td><td>Linear</td><td>Linear Search</td></tr>
+        <tr><td>O(n log n)</td><td>Linearithmic</td><td>Merge Sort, Quick Sort avg</td></tr>
+        <tr><td>O(n²)</td><td>Quadratic</td><td>Bubble Sort, Insertion Sort worst</td></tr>
+        <tr><td>O(n³)</td><td>Cubic</td><td>Naive Matrix Multiplication</td></tr>
+        <tr><td>O(2ⁿ)</td><td>Exponential</td><td>Naive Fibonacci, subset problems</td></tr>
+        <tr><td>O(n!)</td><td>Factorial</td><td>Brute force TSP</td></tr>
+      </table>
+      <h3>Efficiency Classes Compare:</h3>
+      <p>Efficiency classes compare the <strong>growth rates</strong> of functions — not syntax, hardware, or languages. This is a key exam point!</p>
+    </div>
+  </div>
+
+  <!-- TOPIC 3 -->
+  <div class="topic-card">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="topic-num">03</span>
+      <span class="topic-title">Summations & Properties</span>
+      <span class="topic-arrow">▶</span>
+    </div>
+    <div class="topic-body">
+      <h3>Why Summations?</h3>
+      <p>When analyzing loops in algorithms, we count how many operations happen by adding them up — that's a summation!</p>
+      <h3>Key Summation Formulas (MUST MEMORIZE)</h3>
+      <div class="formula">Sum of first n natural numbers:
+Σ i (i=1 to n) = n(n+1)/2 ≈ O(n²)
+
+Sum of squares:
+Σ i² (i=1 to n) = n(n+1)(2n+1)/6 ≈ O(n³)
+
+Geometric series:
+Σ rⁱ (i=0 to n) = (rⁿ⁺¹ - 1)/(r - 1)
+
+For r=2: 1+2+4+...+2ⁿ = 2ⁿ⁺¹ - 1</div>
+      <div class="tip-box">The sum 1+2+3+...+n = n(n+1)/2. For n=100 that's 5050. This comes up in Insertion Sort analysis!</div>
+      <h3>Practical Example</h3>
+      <div class="code-box">for(i=1; i<=n; i++)        → runs n times
+  for(j=1; j<=i; j++)     → runs 1+2+3+...+n times
+    operation;
+
+Total operations = n(n+1)/2 = O(n²)</div>
+    </div>
+  </div>
+
+  <!-- TOPIC 4 -->
+  <div class="topic-card">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="topic-num">04</span>
+      <span class="topic-title">Iterative Algorithm Complexity — Insertion Sort</span>
+      <span class="topic-arrow">▶</span>
+    </div>
+    <div class="topic-body">
+      <h3>How to Analyze a Loop</h3>
+      <p>For iterative algorithms: count how many times each basic operation executes.</p>
+      <div class="code-box">// Count operations step by step:
+for(i=1; i<n; i++) {              // runs n-1 times
+  key = A[i];                      // 1 op each → (n-1) total
+  j = i - 1;                       // 1 op each → (n-1) total
+  while(j>=0 && A[j]>key) {        // depends on data!
+    A[j+1] = A[j];                 // shift
+    j--;
+  }
+  A[j+1] = key;                    // 1 op each → (n-1) total
+}</div>
+      <h3>Insertion Sort Cases</h3>
+      <table>
+        <tr><th>Case</th><th>Condition</th><th>Complexity</th></tr>
+        <tr><td>Best Case</td><td>Already sorted → while loop never runs</td><td>O(n)</td></tr>
+        <tr><td>Worst Case</td><td>Reverse sorted → while runs i times each</td><td>O(n²)</td></tr>
+        <tr><td>Average Case</td><td>Random data → while runs i/2 times</td><td>O(n²)</td></tr>
+      </table>
+      <div class="tip-box">Best case of Insertion Sort = O(n) because the inner while loop doesn't execute when array is already sorted!</div>
+      <h3>Properties of Insertion Sort</h3>
+      <ul>
+        <li>✅ <strong>Stable</strong> — equal elements keep original order</li>
+        <li>✅ <strong>In-place</strong> — uses O(1) extra space</li>
+        <li>✅ <strong>Adaptive</strong> — fast on nearly sorted data</li>
+        <li>❌ Slow on large, unsorted data</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- TOPIC 5 -->
+  <div class="topic-card">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="topic-num">05</span>
+      <span class="topic-title">Recursive Algorithms & Recurrence Relations</span>
+      <span class="topic-arrow">▶</span>
+    </div>
+    <div class="topic-body">
+      <h3>What is Recursion?</h3>
+      <p>A function that calls itself to solve a smaller version of the same problem. Like Russian nesting dolls!</p>
+      <h3>Recurrence Relations</h3>
+      <p>A formula that expresses T(n) in terms of T(smaller n). We solve these to find the actual complexity.</p>
+      <div class="formula">Merge Sort: T(n) = 2T(n/2) + n   → Θ(n log n)
+Binary Search: T(n) = T(n/2) + 1  → Θ(log n)
+Tower of Hanoi: T(n) = 2T(n-1) + 1 → Θ(2ⁿ)
+Fibonacci (naive): T(n) = T(n-1) + T(n-2) → Θ(2ⁿ)</div>
+      <h3>Master Theorem (The Big Shortcut!)</h3>
+      <p>For recurrences of form: T(n) = aT(n/b) + f(n)</p>
+      <div class="formula">Compare f(n) with n^(log_b a):
+
+Case 1: f(n) = O(n^(log_b a - ε))  → T(n) = Θ(n^(log_b a))
+Case 2: f(n) = Θ(n^(log_b a))     → T(n) = Θ(n^(log_b a) · log n)  
+Case 3: f(n) = Ω(n^(log_b a + ε)) → T(n) = Θ(f(n))</div>
+      <h3>Master Theorem Examples</h3>
+      <table>
+        <tr><th>Recurrence</th><th>a,b,f(n)</th><th>Case</th><th>Answer</th></tr>
+        <tr><td>T(n)=2T(n/2)+n</td><td>a=2,b=2,f=n</td><td>Case 2</td><td>Θ(n log n)</td></tr>
+        <tr><td>T(n)=8T(n/2)+n²</td><td>a=8,b=2,f=n²</td><td>Case 1</td><td>Θ(n³)</td></tr>
+        <tr><td>T(n)=3T(n/4)+n</td><td>a=3,b=4,f=n</td><td>Case 3</td><td>Θ(n)</td></tr>
+        <tr><td>T(n)=T(n/2)+c</td><td>a=1,b=2,f=1</td><td>Case 2</td><td>Θ(log n)</td></tr>
+      </table>
+      <h3>Recursion Tree Method</h3>
+      <p>Draw the recursion as a tree. Each level does some work. Add up all levels.</p>
+      <div class="code-box">T(n) = 2T(n/2) + n (Merge Sort)
+Level 0: n  (1 node doing n work)
+Level 1: n/2+n/2 = n  (2 nodes each doing n/2)
+Level 2: n/4×4 = n  (4 nodes each doing n/4)
+...
+Total levels = log n
+Total work = n × log n = n log n</div>
+      <h3>Stack Analysis of Recursion</h3>
+      <p>Each recursive call uses stack space. Maximum stack depth = maximum recursion depth.</p>
+      <ul>
+        <li>Merge Sort: stack depth = O(log n) → Space O(n log n) total but O(log n) stack</li>
+        <li>Fibonacci naive: stack depth = O(n) → Space O(n)</li>
+        <li>Factorial: stack depth = O(n)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- TOPIC 6 -->
+  <div class="topic-card">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="topic-num">06</span>
+      <span class="topic-title">Divide & Conquer — Merge Sort, Quick Sort, Matrix Mult.</span>
+      <span class="topic-arrow">▶</span>
+    </div>
+    <div class="topic-body">
+      <h3>Divide & Conquer Strategy</h3>
+      <p>Split problem into smaller subproblems → solve each → combine results. Like splitting a messy room into sections and cleaning each!</p>
+      <ul>
+        <li><strong>Divide:</strong> Break problem into subproblems</li>
+        <li><strong>Conquer:</strong> Solve subproblems recursively</li>
+        <li><strong>Combine:</strong> Merge the solutions</li>
+      </ul>
+      <h3>Merge Sort</h3>
+      <div class="code-box">MergeSort(A, left, right):
+  if left < right:
+    mid = (left+right)/2
+    MergeSort(A, left, mid)      // Divide left
+    MergeSort(A, mid+1, right)   // Divide right
+    Merge(A, left, mid, right)   // Combine O(n)</div>
+      <table>
+        <tr><th>Case</th><th>Time</th><th>Space</th></tr>
+        <tr><td>Best</td><td>O(n log n)</td><td>O(n)</td></tr>
+        <tr><td>Average</td><td>O(n log n)</td><td>O(n)</td></tr>
+        <tr><td>Worst</td><td>O(n log n)</td><td>O(n)</td></tr>
+      </table>
+      <div class="tip-box">Merge Sort is ALWAYS O(n log n) — no bad cases. But needs O(n) extra space.</div>
+      <h3>Quick Sort</h3>
+      <p>Picks a <strong>pivot</strong> element and partitions array so smaller elements go left, larger go right. Then recursively sorts both halves.</p>
+      <table>
+        <tr><th>Case</th><th>Condition</th><th>Time</th></tr>
+        <tr><td>Best</td><td>Pivot always splits evenly</td><td>O(n log n)</td></tr>
+        <tr><td>Average</td><td>Random pivot</td><td>O(n log n)</td></tr>
+        <tr><td>Worst</td><td>Always picks min/max pivot (sorted array)</td><td>O(n²)</td></tr>
+      </table>
+      <div class="warn-box">Quick Sort worst case is O(n²) when array is already sorted and first/last element is pivot!</div>
+      <h3>Matrix Multiplication</h3>
+      <p><strong>Naive method:</strong> 3 nested loops → O(n³)</p>
+      <p><strong>Strassen's algorithm:</strong> Uses divide & conquer → O(n^2.81) — faster for very large matrices</p>
+      <div class="formula">Naive: T(n) = O(n³)
+Strassen: T(n) = 7T(n/2) + O(n²) → O(n^log₂7) ≈ O(n^2.81)</div>
+      <h3>Factorial & Fibonacci</h3>
+      <div class="code-box">// Factorial - O(n) time, O(n) space (stack)
+factorial(n):
+  if n==0: return 1
+  return n * factorial(n-1)
+
+// Fibonacci naive - O(2^n) — VERY SLOW!
+fib(n):
+  if n<=1: return n
+  return fib(n-1) + fib(n-2)
+
+// Fibonacci with memoization - O(n)
+fibMemo(n, memo):
+  if memo[n] exists: return memo[n]
+  memo[n] = fibMemo(n-1) + fibMemo(n-2)
+  return memo[n]</div>
+    </div>
+  </div>
+
+  <!-- TOPIC 7 -->
+  <div class="topic-card">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="topic-num">07</span>
+      <span class="topic-title">Greedy Algorithms</span>
+      <span class="topic-arrow">▶</span>
+    </div>
+    <div class="topic-body">
+      <h3>What is Greedy?</h3>
+      <p>At each step, pick the <strong>locally best choice</strong> hoping it leads to the globally best solution. Like always eating the biggest piece of pizza first! Works when the problem has <em>greedy choice property</em> and <em>optimal substructure</em>.</p>
+      <h3>Coin Changing (Greedy)</h3>
+      <p>To make change for amount A using fewest coins: always pick the largest coin that fits.</p>
+      <div class="code-box">Example: Change for $0.41 using {25¢, 10¢, 5¢, 1¢}
+Step 1: Take 25¢ → remaining 16¢
+Step 2: Take 10¢ → remaining 6¢
+Step 3: Take 5¢  → remaining 1¢
+Step 4: Take 1¢  → done! Total: 4 coins</div>
+      <div class="warn-box">Greedy coin change only works for "canonical" coin systems (like US coins). For arbitrary denominations, use Dynamic Programming!</div>
+      <h3>Huffman's Algorithm (Data Compression)</h3>
+      <p>Builds an optimal prefix-free binary code. Frequent characters get shorter codes.</p>
+      <ul>
+        <li>Build a min-heap of character frequencies</li>
+        <li>Repeatedly merge two lowest-frequency nodes</li>
+        <li>Result: a binary tree where frequent chars are near the root</li>
+      </ul>
+      <div class="formula">Huffman Complexity: O(n log n) using a min-heap</div>
+      <h3>Interval Scheduling</h3>
+      <p>Given activities with start/end times, pick maximum number of non-overlapping activities.</p>
+      <p><strong>Greedy rule:</strong> Always pick activity that finishes EARLIEST first!</p>
+      <div class="code-box">Sort activities by finish time
+Select first activity
+For each remaining activity:
+  if start_time >= last selected finish_time:
+    select it</div>
+      <h3>Interval Partitioning</h3>
+      <p>Minimum number of "rooms" needed to schedule all activities. Greedy: assign each activity to any compatible room; if none, open new room.</p>
+      <div class="tip-box">Min rooms needed = max number of activities happening simultaneously at any point!</div>
+      <h3>Scheduling to Minimize Lateness</h3>
+      <p>Each job has a deadline and duration. Minimize maximum lateness (how late the latest job finishes past deadline).</p>
+      <p><strong>Greedy rule:</strong> Sort by deadline — earliest deadline first (EDF)!</p>
+      <h3>Optimal Caching (Replacement Policy)</h3>
+      <p>Which page to evict from cache when it's full? <strong>Optimal: evict the page needed FARTHEST in the future</strong> (Bélády's algorithm). Not practical but gives optimal comparison baseline.</p>
+    </div>
+  </div>
+
+  <!-- TOPIC 8 -->
+  <div class="topic-card">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <span class="topic-num">08</span>
+      <span class="topic-title">Data Structures Revision</span>
+      <span class="topic-arrow">▶</span>
+    </div>
+    <div class="topic-body">
+      <h3>Key Data Structures & Complexities</h3>
+      <table>
+        <tr><th>Data Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th></tr>
+        <tr><td>Array</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
+        <tr><td>Linked List</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td></tr>
+        <tr><td>Stack/Queue</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td></tr>
+        <tr><td>Binary Search Tree</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td></tr>
+        <tr><td>Hash Table</td><td>O(1) avg</td><td>O(1) avg</td><td>O(1) avg</td><td>O(1) avg</td></tr>
+        <tr><td>Min/Max Heap</td><td>O(n)</td><td>O(n)</td><td>O(log n)</td><td>O(log n)</td></tr>
+      </table>
+      <h3>Heap (Min-Heap)</h3>
+      <p>A complete binary tree where parent ≤ children. Used in Huffman, Dijkstra, Prim's. Insert and delete-min = O(log n).</p>
+      <h3>Lower Bound vs Upper Bound</h3>
+      <p><strong>Upper bound (Big-O):</strong> Algorithm does AT MOST this many operations. "It won't take longer than..."</p>
+      <p><strong>Lower bound (Big-Ω):</strong> Algorithm needs AT LEAST this many operations. "It can't possibly be faster than..."</p>
+      <div class="tip-box">Comparison-based sorting lower bound is Ω(n log n) — proven by decision tree argument. No comparison sort can beat this!</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- MCQ BANK PAGE -->
+<div id="page-mcqs" class="page">
+<div class="mcq-container">
+  <div style="margin-bottom:1.5rem;">
+    <div class="hero-tag">MCQ BANK</div>
+    <h2 style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;margin-top:.5rem;">160+ Practice Questions</h2>
+  </div>
+  <div class="mcq-filter" id="filterBtns">
+    <button class="filter-btn active" onclick="filterMCQ('all',this)">All</button>
+    <button class="filter-btn" onclick="filterMCQ('asymptotics',this)">Asymptotics</button>
+    <button class="filter-btn" onclick="filterMCQ('sorting',this)">Sorting</button>
+    <button class="filter-btn" onclick="filterMCQ('recursion',this)">Recursion</button>
+    <button class="filter-btn" onclick="filterMCQ('greedy',this)">Greedy</button>
+    <button class="filter-btn" onclick="filterMCQ('dc',this)">Divide & Conquer</button>
+    <button class="filter-btn" onclick="filterMCQ('scenario',this)">Scenario</button>
+  </div>
+  <div id="mcqBank"></div>
+</div>
+</div>
+
+<!-- TEST PAGE -->
+<div id="page-test" class="page">
+<div class="test-container" id="testContainer">
+  <!-- start screen shown by JS -->
+</div>
+</div>
+
+<script>
+// =====================================================================
+// MCQ DATABASE
+// =====================================================================
+const allMCQs = [
+  // ASYMPTOTICS
+  {id:1,topic:'asymptotics',q:'Which notation gives an asymptotically tight bound on algorithm complexity?',opts:['Big-O','Big-Ω','Big-Θ','Little-o'],ans:2},
+  {id:2,topic:'asymptotics',q:'What does f(n) = O(g(n)) mean?',opts:['f grows faster than g','f grows at most as fast as g','f grows slower than g','f equals g exactly'],ans:1},
+  {id:3,topic:'asymptotics',q:'If f(n) = 3n² + 5n + 2, what is its Big-O?',opts:['O(n)','O(n²)','O(n³)','O(1)'],ans:1},
+  {id:4,topic:'asymptotics',q:'What do efficiency classes compare?',opts:['Syntax of algorithms','Hardware requirements','Programming languages','Growth rates of functions'],ans:3},
+  {id:5,topic:'asymptotics',q:'Which grows slowest as n→∞?',opts:['log log n','log n','√n','n'],ans:0},
+  {id:6,topic:'asymptotics',q:'If f(n) = 2ⁿ and g(n) = n¹⁰, for large n:',opts:['f(n) > g(n)','g(n) > f(n)','f(n) = g(n)','Cannot compare'],ans:0},
+  {id:7,topic:'asymptotics',q:'Big-Ω notation represents:',opts:['Upper bound','Tight bound','Lower bound','Exact bound'],ans:2},
+  {id:8,topic:'asymptotics',q:'O(1) time complexity means:',opts:['Runs once','Time is constant regardless of input size','Runs in 1 second','One loop iteration'],ans:1},
+  {id:9,topic:'asymptotics',q:'Which of the following is NOT a polynomial time complexity?',opts:['O(n²)','O(n³)','O(2ⁿ)','O(n log n)'],ans:2},
+  {id:10,topic:'asymptotics',q:'The tightest correct bound for f(n) = 5n + 3 is:',opts:['O(n²)','O(1)','Θ(n)','O(log n)'],ans:2},
+  {id:11,topic:'asymptotics',q:'If an algorithm is O(n²) and input doubles, runtime becomes:',opts:['2x','4x','8x','Same'],ans:1},
+  {id:12,topic:'asymptotics',q:'Which notation says "at least this slow"?',opts:['Big-O','Big-Θ','Big-Ω','Little-o'],ans:2},
+  {id:13,topic:'asymptotics',q:'O(n log n) compared to O(n²) for large n:',opts:['O(n log n) is slower','O(n log n) is faster','They are equal','Depends on constants'],ans:1},
+  {id:14,topic:'asymptotics',q:'What is the time complexity order from fastest to slowest?',opts:['O(1) < O(log n) < O(n) < O(n log n) < O(n²)','O(n) < O(1) < O(log n) < O(n²)','O(n²) < O(n log n) < O(n)','O(1) < O(n) < O(log n)'],ans:0},
+  {id:15,topic:'asymptotics',q:'Lower bound for comparison-based sorting is:',opts:['O(n)','Ω(n log n)','Ω(n²)','O(log n)'],ans:1},
+
+  // SORTING
+  {id:16,topic:'sorting',q:'Time complexity of Merge Sort in ALL cases (best, average, worst)?',opts:['O(n)','O(n log n)','O(n²)','O(log n)'],ans:1},
+  {id:17,topic:'sorting',q:'Best-case time complexity of Insertion Sort when input is already sorted?',opts:['O(1)','O(n)','O(n log n)','O(n²)'],ans:1},
+  {id:18,topic:'sorting',q:'Which sorting algorithm uses a pivot element to partition the array?',opts:['Merge Sort','Quick Sort','Bubble Sort','Selection Sort'],ans:1},
+  {id:19,topic:'sorting',q:'What is the auxiliary (extra) space complexity of Merge Sort?',opts:['O(1)','O(log n)','O(n)','O(n²)'],ans:2},
+  {id:20,topic:'sorting',q:'Worst case time complexity of Quick Sort?',opts:['O(n log n)','O(n)','O(n²)','O(log n)'],ans:2},
+  {id:21,topic:'sorting',q:'Which sort is stable AND in-place?',opts:['Quick Sort','Heap Sort','Insertion Sort','Merge Sort'],ans:2},
+  {id:22,topic:'sorting',q:'Quick Sort worst case occurs when:',opts:['Array is random','Pivot always splits evenly','Pivot is always min or max element','Array has duplicates'],ans:2},
+  {id:23,topic:'sorting',q:'Which sorting algorithm is best for sorting a linked list?',opts:['Quick Sort','Insertion Sort','Merge Sort','Heap Sort'],ans:2},
+  {id:24,topic:'sorting',q:'Bubble Sort has worst case complexity of:',opts:['O(n)','O(n log n)','O(n²)','O(1)'],ans:2},
+  {id:25,topic:'sorting',q:'Shell Sort is an improvement over which algorithm?',opts:['Merge Sort','Insertion Sort','Selection Sort','Heap Sort'],ans:1},
+  {id:26,topic:'sorting',q:'Bucket Sort works best when:',opts:['Data is already sorted','Data is uniformly distributed','Data has many duplicates','Data is reverse sorted'],ans:1},
+  {id:27,topic:'sorting',q:'The recurrence T(n) = 2T(n/2) + n represents which algorithm?',opts:['Binary Search','Quick Sort','Merge Sort','Insertion Sort'],ans:2},
+  {id:28,topic:'sorting',q:'Which sort is NOT stable by default?',opts:['Insertion Sort','Merge Sort','Heap Sort','Bubble Sort'],ans:2},
+  {id:29,topic:'sorting',q:'Counting Sort can achieve O(n) because it:',opts:['Uses divide and conquer','Does not use comparisons','Uses extra memory cleverly','Is a greedy algorithm'],ans:1},
+  {id:30,topic:'sorting',q:'Insertion Sort is adaptive — meaning:',opts:['It adapts to different data types','It runs faster on nearly sorted input','It uses adaptive memory','It changes algorithm mid-run'],ans:1},
+
+  // RECURSION
+  {id:31,topic:'recursion',q:'Time complexity of naive recursive Fibonacci F(n)?',opts:['O(n)','O(n²)','O(2ⁿ)','O(log n)'],ans:2},
+  {id:32,topic:'recursion',q:'The recurrence T(n) = T(n/2) + c represents which algorithm?',opts:['Merge Sort','Quick Sort','Binary Search','Insertion Sort'],ans:2},
+  {id:33,topic:'recursion',q:'Tower of Hanoi recurrence relation is:',opts:['T(n) = T(n-1) + 1','T(n) = 2T(n-1) + 1','T(n) = T(n/2) + n','T(n) = nT(n-1)'],ans:1},
+  {id:34,topic:'recursion',q:'What does the Master Theorem solve?',opts:['Greedy problems','Recurrence relations of D&C algorithms','Graph problems','Sorting lower bounds'],ans:1},
+  {id:35,topic:'recursion',q:'Solve: T(n) = 2T(n/2) + n using Master Theorem',opts:['O(n)','O(n log n)','O(n²)','O(log n)'],ans:1},
+  {id:36,topic:'recursion',q:'Solve: T(n) = 8T(n/2) + n² — which Master Theorem case?',opts:['Case 1 (T = O(n^log_b a))','Case 2','Case 3','Master Theorem not applicable'],ans:0},
+  {id:37,topic:'recursion',q:'Space complexity of recursive Fibonacci (call stack)?',opts:['O(1)','O(log n)','O(n)','O(2ⁿ)'],ans:2},
+  {id:38,topic:'recursion',q:'Recursion tree method is used to:',opts:['Write recursive functions','Solve recurrence relations','Draw data structures','Analyze graphs'],ans:1},
+  {id:39,topic:'recursion',q:'What is time complexity of factorial(n) recursive function?',opts:['O(1)','O(log n)','O(n)','O(n²)'],ans:2},
+  {id:40,topic:'recursion',q:'Memoization improves Fibonacci from O(2ⁿ) to:',opts:['O(log n)','O(n)','O(n log n)','O(n²)'],ans:1},
+  {id:41,topic:'recursion',q:'T(n) = T(√n) + 1 solves to:',opts:['O(log n)','O(log log n)','O(√n)','O(1)'],ans:1},
+  {id:42,topic:'recursion',q:'In recursion tree for T(n)=2T(n/2)+n, work at each level is:',opts:['Decreasing','Increasing','Constant at n','log n'],ans:2},
+  {id:43,topic:'recursion',q:'Solve T(n) = 3T(n/2) + n:',opts:['O(n)','O(n^log₂3) ≈ O(n^1.58)','O(n log n)','O(n²)'],ans:1},
+
+  // GREEDY
+  {id:44,topic:'greedy',q:'Greedy algorithm makes the best choice at each step — this is called:',opts:['Optimal substructure','Greedy choice property','Memoization','Backtracking'],ans:1},
+  {id:45,topic:'greedy',q:'In interval scheduling, the greedy rule is to pick activity that:',opts:['Starts earliest','Ends earliest','Takes least time','Has smallest ID'],ans:1},
+  {id:46,topic:'greedy',q:'Huffman coding uses what data structure?',opts:['Stack','Queue','Min-Heap','BST'],ans:2},
+  {id:47,topic:'greedy',q:'Huffman algorithm time complexity?',opts:['O(n)','O(n log n)','O(n²)','O(log n)'],ans:1},
+  {id:48,topic:'greedy',q:'Scheduling to minimize lateness: greedy strategy is?',opts:['Shortest job first','Longest job first','Earliest deadline first','Latest start time first'],ans:2},
+  {id:49,topic:'greedy',q:'Greedy coin change works correctly for:',opts:['Any denomination','Only canonical coin systems like US coins','Systems with only powers of 2','Never'],ans:1},
+  {id:50,topic:'greedy',q:'Optimal Caching (Bélády): evict the page that is:',opts:['Least recently used','Most recently used','Needed farthest in the future','Accessed most frequently'],ans:2},
+  {id:51,topic:'greedy',q:'Minimum number of rooms for interval partitioning equals:',opts:['Number of activities','Max activities at any time simultaneously','Half the activities','Minimum activity duration'],ans:1},
+  {id:52,topic:'greedy',q:'Why does greedy fail for 0/1 Knapsack?',opts:['Too slow','No greedy choice property with optimal substructure','Needs DP','Both B and C'],ans:3},
+  {id:53,topic:'greedy',q:'Huffman coding produces:',opts:['Fixed-length codes','Variable-length prefix-free codes','Run-length codes','Base64 encoding'],ans:1},
+  {id:54,topic:'greedy',q:'In interval scheduling, greedy gives:',opts:['Maximum weight schedule','Maximum number of non-overlapping activities','Minimum time schedule','None of above'],ans:1},
+  {id:55,topic:'greedy',q:'A problem is suitable for greedy if it has:',opts:['Overlapping subproblems','Greedy choice property and optimal substructure','Only polynomial solutions','NP-complete structure'],ans:1},
+
+  // DIVIDE & CONQUER
+  {id:56,topic:'dc',q:'What is the time complexity of naive matrix multiplication for n×n matrices?',opts:['O(n)','O(n²)','O(n³)','O(2ⁿ)'],ans:2},
+  {id:57,topic:'dc',q:'The sum of first n natural numbers 1+2+...+n equals:',opts:['n²','n(n+1)/2','2ⁿ','log n'],ans:1},
+  {id:58,topic:'dc',q:'Strassen matrix multiplication improves over naive by:',opts:['Reducing from O(n³) to O(n².81)','Reducing from O(n²) to O(n)','Reducing from O(n!) to O(n²)','No improvement'],ans:0},
+  {id:59,topic:'dc',q:'Which is a divide and conquer algorithm?',opts:['Insertion Sort','Huffman Coding','Merge Sort','Dijkstra'],ans:2},
+  {id:60,topic:'dc',q:'Divide and Conquer has 3 steps — which order?',opts:['Combine, Divide, Conquer','Divide, Conquer, Combine','Conquer, Divide, Combine','Divide, Combine, Conquer'],ans:1},
+  {id:61,topic:'dc',q:'Binary Search is divide and conquer — its recurrence is:',opts:['T(n)=T(n/2)+n','T(n)=T(n/2)+1','T(n)=2T(n/2)+1','T(n)=T(n-1)+1'],ans:1},
+  {id:62,topic:'dc',q:'Quick Sort average case is O(n log n) achieved by:',opts:['Always sorted input','Random pivot selection','Choosing last element as pivot','Using merge step'],ans:1},
+  {id:63,topic:'dc',q:'Recursion tree for T(n)=2T(n/2)+n has how many levels?',opts:['n','n²','log n','√n'],ans:2},
+  {id:64,topic:'dc',q:'Which approach converts exponential Fibonacci to O(n)?',opts:['Divide and Conquer','Greedy','Memoization/DP','Backtracking'],ans:2},
+  {id:65,topic:'dc',q:'Karatsuba algorithm is used for:',opts:['Matrix multiplication','Integer multiplication','Sorting','Graph search'],ans:1},
+
+  // SCENARIO BASED
+  {id:66,topic:'scenario',q:'SCENARIO: You have 1 million sorted records and need to find one. Which algorithm is best?',opts:['Linear Search O(n)','Bubble Sort then find','Binary Search O(log n)','Hash all then find O(1)'],ans:2},
+  {id:67,topic:'scenario',q:'SCENARIO: You need to sort patient records that are "almost sorted" (few elements out of place). Best choice?',opts:['Merge Sort','Quick Sort','Insertion Sort','Heap Sort'],ans:2},
+  {id:68,topic:'scenario',q:'SCENARIO: An algorithm doubles its running time when n increases by 1. What is its complexity?',opts:['O(n)','O(n²)','O(2ⁿ)','O(log n)'],ans:2},
+  {id:69,topic:'scenario',q:'SCENARIO: You have meetings {[1,3],[2,4],[3,5]} on one screen. Minimum screens needed?',opts:['1','2','3','4'],ans:1},
+  {id:70,topic:'scenario',q:'SCENARIO: File sizes are [5,3,8,2]. Huffman encoding — which file gets shortest code?',opts:['Size 5','Size 3','Size 8','Size 2'],ans:2},
+  {id:71,topic:'scenario',q:'SCENARIO: T(n) = 4T(n/2) + n². Using Master Theorem, n^log_2(4) = n². This is:',opts:['Case 1','Case 2','Case 3','Not applicable'],ans:1},
+  {id:72,topic:'scenario',q:'SCENARIO: Cache has 3 slots. Pages accessed: 1,2,3,4,1,2. Optimal replacement evicts which page when 4 comes?',opts:['Page 1','Page 2','Page 3','Evict 4 instead'],ans:2},
+  {id:73,topic:'scenario',q:'SCENARIO: An algorithm\'s inner loop runs n/2 times for each of n outer iterations. What is the complexity?',opts:['O(n)','O(n/2)','O(n²)','O(log n)'],ans:2},
+  {id:74,topic:'scenario',q:'SCENARIO: You must schedule jobs with deadlines to minimize how late the latest job is. Use:',opts:['Shortest Job First','Earliest Deadline First','Longest Job First','Random order'],ans:1},
+  {id:75,topic:'scenario',q:'SCENARIO: Given coins [1,3,4] make change for 6. Greedy gives 3 coins (4+1+1) but optimal is 2 (3+3). This shows:',opts:['Greedy works here','Greedy fails — use DP','Greedy is optimal always','Binary search is needed'],ans:1},
+  {id:76,topic:'scenario',q:'SCENARIO: Algorithm takes 1 sec for n=100. If O(n²), how long for n=1000?',opts:['10 sec','100 sec','1000 sec','2 sec'],ans:1},
+  {id:77,topic:'scenario',q:'SCENARIO: You need to compress text "AAAABBBCC". Which algorithm applies?',opts:['Merge Sort','Binary Search','Huffman Coding','Greedy Coin Change'],ans:2},
+  {id:78,topic:'scenario',q:'SCENARIO: Recursive algorithm splits problem in half each time, doing O(n) work. Total time?',opts:['O(n)','O(n log n)','O(n²)','O(log n)'],ans:1},
+  {id:79,topic:'scenario',q:'SCENARIO: n=10 gives T=1000ms, n=20 gives T=8000ms. What is likely complexity?',opts:['O(n)','O(n²)','O(n³)','O(2ⁿ)'],ans:2},
+  {id:80,topic:'scenario',q:'SCENARIO: Function calls itself twice each time with n-1. Write recurrence.',opts:['T(n)=T(n/2)+1','T(n)=2T(n-1)+O(1)','T(n)=2T(n/2)+n','T(n)=T(n-1)+n'],ans:1},
+  {id:81,topic:'scenario',q:'SCENARIO: Which algorithm would you use to find MST in a weighted graph?',opts:['Quick Sort','Huffman Algorithm','Prim\'s or Kruskal\'s (greedy)','Binary Search'],ans:2},
+  {id:82,topic:'scenario',q:'SCENARIO: An array has n=1000 elements. Merge Sort takes ~10ms. For n=2000?',opts:['~20ms','~21ms','~40ms','~100ms'],ans:1},
+  {id:83,topic:'scenario',q:'SCENARIO: Your friend says "O(n²) is always worse than O(n log n)." When could this be wrong?',opts:['Never wrong','For small n, O(n²) can be faster due to lower constants','For sorted input','For float arrays'],ans:1},
+  {id:84,topic:'scenario',q:'SCENARIO: Web browser cache holds 10 tabs. You use Bélády: which tab gets closed?',opts:['Oldest opened','Least recently viewed','Tab you will use farthest in future','Largest memory tab'],ans:2},
+  {id:85,topic:'scenario',q:'SCENARIO: Pick the best algorithm to sort 100 million integers between 0-1000.',opts:['Merge Sort','Quick Sort','Counting Sort O(n+k)','Insertion Sort'],ans:2},
+
+  // MORE CORE MCQs
+  {id:86,topic:'asymptotics',q:'log₂(1024) = ?',opts:['8','10','12','5'],ans:1},
+  {id:87,topic:'asymptotics',q:'O(n) + O(n²) simplifies to:',opts:['O(n)','O(n²)','O(2n)','O(n³)'],ans:1},
+  {id:88,topic:'recursion',q:'Merge Sort space complexity (including recursion stack) is:',opts:['O(1)','O(log n)','O(n)','O(n log n)'],ans:2},
+  {id:89,topic:'sorting',q:'Which algorithm has best worst-case guarantee?',opts:['Quick Sort','Insertion Sort','Merge Sort','Selection Sort'],ans:2},
+  {id:90,topic:'dc',q:'In Strassen\'s algorithm, we do how many multiplications per 2x2 block?',opts:['8','7','6','4'],ans:1},
+  {id:91,topic:'greedy',q:'Activity Selection Problem optimal solution is found by:',opts:['DP','Greedy (earliest finish time)','Backtracking','Brute Force'],ans:1},
+  {id:92,topic:'scenario',q:'SCENARIO: Code has 3 nested loops each from 1 to n. Complexity?',opts:['O(n)','O(n²)','O(n³)','O(3n)'],ans:2},
+  {id:93,topic:'recursion',q:'Which case of Master Theorem gives T(n) = Θ(n^log_b a · log n)?',opts:['Case 1','Case 2','Case 3','None'],ans:1},
+  {id:94,topic:'sorting',q:'Heap Sort time complexity in all cases?',opts:['O(n)','O(n log n)','O(n²)','O(log n)'],ans:1},
+  {id:95,topic:'asymptotics',q:'If f(n) = 100, then f(n) is:',opts:['O(n)','O(100)','O(1)','None'],ans:2},
+  {id:96,topic:'greedy',q:'In Huffman tree, leaf nodes represent:',opts:['Internal nodes','Character frequencies','Characters being encoded','Tree height'],ans:2},
+  {id:97,topic:'scenario',q:'SCENARIO: Recursive binary search on n=1024 elements. Max recursive calls?',opts:['1024','512','10','20'],ans:2},
+  {id:98,topic:'dc',q:'Quick Sort uses how much extra space in the best case?',opts:['O(1)','O(log n)','O(n)','O(n²)'],ans:1},
+  {id:99,topic:'sorting',q:'Which sort algorithm is in-place with O(n log n) worst case?',opts:['Merge Sort','Quick Sort','Heap Sort','Counting Sort'],ans:2},
+  {id:100,topic:'asymptotics',q:'n! grows faster than:',opts:['2ⁿ','nⁿ','n²','All of the above except nⁿ'],ans:0},
+
+  // Extra from provided MCQ sets
+  {id:101,topic:'sorting',q:'Interpolation Search average complexity?',opts:['O(n)','O(log n)','O(log log n)','O(1)'],ans:2},
+  {id:102,topic:'asymptotics',q:'Big-Θ means f(n) is:',opts:['At most g(n)','At least g(n)','Both upper and lower bounded by g(n)','Exactly g(n) for all n'],ans:2},
+  {id:103,topic:'scenario',q:'SCENARIO: T(1) = 1, T(n) = T(n-1) + n. What is T(n)?',opts:['O(n)','O(n log n)','O(n²)','O(2ⁿ)'],ans:2},
+  {id:104,topic:'greedy',q:'Optimal Merge Pattern (to minimize merge cost) uses:',opts:['Stack','Min-Heap','Queue','BST'],ans:1},
+  {id:105,topic:'dc',q:'Closest Pair of Points algorithm complexity?',opts:['O(n²)','O(n log n)','O(n)','O(log n)'],ans:1},
+  {id:106,topic:'scenario',q:'SCENARIO: You have 5 activities: [1-4], [3-5], [0-6], [5-7], [8-9]. Max non-overlapping activities?',opts:['2','3','4','5'],ans:1},
+  {id:107,topic:'recursion',q:'Which method expresses T(n) as work at each level of recursion?',opts:['Master Theorem','Substitution Method','Recursion Tree','Amortized Analysis'],ans:2},
+  {id:108,topic:'asymptotics',q:'For f(n) = 2n + 100 log n + 5, asymptotically dominant term is:',opts:['100 log n','5','2n','Cannot determine'],ans:2},
+  {id:109,topic:'sorting',q:'Why is Merge Sort preferred for linked lists?',opts:['It is in-place','It does not need random access','It has O(1) space','It is simpler to code'],ans:1},
+  {id:110,topic:'scenario',q:'SCENARIO: You\'re designing a spell-checker that must respond in constant time regardless of dictionary size. Best structure?',opts:['Binary Search Tree','Sorted Array','Hash Table','Linked List'],ans:2},
+  {id:111,topic:'greedy',q:'In Huffman coding, which characters get the SHORTEST codes?',opts:['Least frequent','Most frequent','Alphabetically first','Longest characters'],ans:1},
+  {id:112,topic:'dc',q:'What does the "combine" step in Merge Sort do?',opts:['Splits array in half','Recursively sorts halves','Merges two sorted halves into one','Picks the pivot'],ans:2},
+  {id:113,topic:'scenario',q:'SCENARIO: An algorithm runs in O(n log n). For n=8, log₂8=3, so roughly how many operations?',opts:['8','24','64','3'],ans:1},
+  {id:114,topic:'recursion',q:'The substitution method for recurrences involves:',opts:['Drawing a tree','Guessing solution and proving by induction','Using master theorem','Brute force expansion'],ans:1},
+  {id:115,topic:'sorting',q:'Radix Sort time complexity where d is digits and k is range?',opts:['O(dk)','O(d(n+k))','O(nk)','O(n²)'],ans:1},
+  {id:116,topic:'asymptotics',q:'Upper bound (Big-O) is useful for:',opts:['Proving best case','Bounding worst case performance','Finding exact time','Comparing space only'],ans:1},
+  {id:117,topic:'greedy',q:'Job Sequencing with deadlines algorithm complexity with disjoint set?',opts:['O(n²)','O(n log n)','O(n)','O(n!)'],ans:1},
+  {id:118,topic:'scenario',q:'SCENARIO: Merge Sort vs Quick Sort on already sorted array — which performs better?',opts:['Quick Sort (O(n log n))','Merge Sort (O(n log n) always)','Both equal','Insertion Sort beats both'],ans:1},
+  {id:119,topic:'dc',q:'Divide and Conquer for max subarray problem (Kadane alternative) complexity?',opts:['O(n)','O(n log n)','O(n²)','O(log n)'],ans:1},
+  {id:120,topic:'asymptotics',q:'f(n) = n·log(n²). Simplified Big-O?',opts:['O(n log n)','O(n²)','O(n log²n)','O(n²log n)'],ans:0},
+];
+
+// =====================================================================
+// RENDER MCQ BANK
+// =====================================================================
+function renderMCQBank(filter='all'){
+  const container = document.getElementById('mcqBank');
+  const filtered = filter==='all' ? allMCQs : allMCQs.filter(q=>q.topic===filter);
+  container.innerHTML = filtered.map((q,i)=>`
+    <div class="mcq-item" data-topic="${q.topic}">
+      <div class="mcq-qnum">Q${i+1} <span class="topic-badge">${q.topic}</span></div>
+      <div class="mcq-q">${q.q}</div>
+      <div class="mcq-options">
+        ${q.opts.map((o,oi)=>`<div class="mcq-opt" onclick="revealAnswer(this,${oi},${q.ans})">${['A','B','C','D'][oi]}) ${o}</div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+function revealAnswer(el,selected,correct){
+  const opts = el.parentElement.querySelectorAll('.mcq-opt');
+  opts.forEach(o=>o.style.pointerEvents='none');
+  opts[correct].classList.add('correct');
+  if(selected!==correct) el.classList.add('wrong');
+}
+function filterMCQ(topic,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMCQBank(topic);
+}
+renderMCQBank();
+
+// =====================================================================
+// TEST ENGINE
+// =====================================================================
+let testState = {
+  questions:[],
+  current:0,
+  answers:{},
+  timer:null,
+  timeLeft:25*60,
+  started:false,
+  wrongOnly:false,
+  wrongIds:[]
+};
+
+function showTestStart(wrongOnly=false){
+  testState.wrongOnly = wrongOnly;
+  const pool = wrongOnly
+    ? allMCQs.filter(q=>testState.wrongIds.includes(q.id))
+    : allMCQs;
+  const shuffled = [...pool].sort(()=>Math.random()-.5);
+  testState.questions = shuffled.slice(0, wrongOnly ? Math.min(40,shuffled.length) : 40);
+
+  document.getElementById('testContainer').innerHTML = `
+    <div class="test-start-card">
+      <div style="font-size:3rem;margin-bottom:.5rem;">${wrongOnly?'🔁':'🎯'}</div>
+      <h2>${wrongOnly?'Retry Wrong Answers':'Exam Practice Test'}</h2>
+      <p style="color:var(--muted);margin-top:.3rem;">Made by Hamdan Adnan</p>
+      <p style="color:var(--muted);margin-top:.5rem;">Questions drawn from all exam topics</p>
+      <div class="test-info-grid">
+        <div class="test-info-item"><div class="val">${testState.questions.length}</div><div class="lbl">Questions</div></div>
+        <div class="test-info-item"><div class="val">25</div><div class="lbl">Minutes</div></div>
+        <div class="test-info-item"><div class="val">40</div><div class="lbl">Max Score</div></div>
+      </div>
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:1.5rem;">Each correct answer = 1 mark. Results shown at end with wrong answers highlighted.</p>
+      <button class="btn-primary" onclick="startTest()">Start Test ▶</button>
+    </div>`;
+}
+
+function startTest(){
+  testState.current = 0;
+  testState.answers = {};
+  testState.timeLeft = 25*60;
+  testState.started = true;
+  renderTestQuestion();
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(testState.timer);
+  testState.timer = setInterval(()=>{
+    testState.timeLeft--;
+    updateTimerDisplay();
+    if(testState.timeLeft<=0){clearInterval(testState.timer);submitTest();}
+  },1000);
+}
+
+function updateTimerDisplay(){
+  const el=document.getElementById('timerDisplay');
+  if(!el)return;
+  const m=Math.floor(testState.timeLeft/60);
+  const s=testState.timeLeft%60;
+  el.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+  el.className='timer-display'+(testState.timeLeft<60?' urgent':'');
+  const pct=((25*60-testState.timeLeft)/(25*60))*100;
+  const fill=document.getElementById('progressFill');
+  if(fill) fill.style.width=pct+'%';
+}
+
+function renderTestQuestion(){
+  const q=testState.questions[testState.current];
+  const total=testState.questions.length;
+  const pct=((25*60-testState.timeLeft)/(25*60))*100;
+  const answered=Object.keys(testState.answers).length;
+
+  document.getElementById('testContainer').innerHTML=`
+    <div class="test-header">
+      <span id="timerDisplay" class="timer-display">${Math.floor(testState.timeLeft/60)}:${(testState.timeLeft%60).toString().padStart(2,'0')}</span>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:${pct}%"></div></div>
+      <span class="q-counter">${testState.current+1}/${total} · ${answered} answered</span>
+    </div>
+    <div class="test-q-card">
+      <div class="test-q-num">Question ${testState.current+1} of ${total} <span class="topic-badge">${q.topic}</span></div>
+      <div class="test-q-text">${q.q}</div>
+      <div class="test-options">
+        ${q.opts.map((o,i)=>`
+          <button class="test-opt ${testState.answers[q.id]===i?'selected':''}" 
+            onclick="selectAnswer(${i})" data-idx="${i}">
+            <span class="opt-letter">${['A','B','C','D'][i]}</span>${o}
+          </button>`).join('')}
+      </div>
+    </div>
+    <div class="test-nav">
+      <button class="btn-nav" onclick="navTest(-1)" ${testState.current===0?'disabled':''}>◀ Prev</button>
+      <button class="btn-submit" onclick="confirmSubmit()">Submit Test ✓</button>
+      <button class="btn-nav" onclick="navTest(1)" ${testState.current===total-1?'disabled':''}>Next ▶</button>
+    </div>`;
+}
+
+function selectAnswer(idx){
+  const q=testState.questions[testState.current];
+  testState.answers[q.id]=idx;
+  document.querySelectorAll('.test-opt').forEach((el,i)=>{
+    el.classList.toggle('selected',i===idx);
+  });
+  updateAnswerCounter();
+}
+
+function updateAnswerCounter(){
+  const el=document.querySelector('.q-counter');
+  if(el) el.textContent=`${testState.current+1}/${testState.questions.length} · ${Object.keys(testState.answers).length} answered`;
+}
+
+function navTest(dir){
+  testState.current = Math.max(0, Math.min(testState.questions.length-1, testState.current+dir));
+  renderTestQuestion();
+}
+
+function confirmSubmit(){
+  const unanswered=testState.questions.length-Object.keys(testState.answers).length;
+  if(unanswered>0 && !confirm(`You have ${unanswered} unanswered questions. Submit anyway?`))return;
+  submitTest();
+}
+
+function submitTest(){
+  clearInterval(testState.timer);
+  let correct=0;
+  const wrongIds=[];
+  testState.questions.forEach(q=>{
+    if(testState.answers[q.id]===q.ans) correct++;
+    else wrongIds.push(q.id);
+  });
+  testState.wrongIds = wrongIds;
+  const total=testState.questions.length;
+  const pct=Math.round((correct/total)*100);
+  const ringPct=`${(correct/total)*360}deg`;
+
+  const resultItems=testState.questions.map(q=>{
+    const isCorrect=testState.answers[q.id]===q.ans;
+    const userAns=testState.answers[q.id]!=null?['A','B','C','D'][testState.answers[q.id]]:'—';
+    return `<div class="result-item ${isCorrect?'correct-item':'wrong-item'}">
+      <div class="ri-status ${isCorrect?'c':'w'}">${isCorrect?'✅ CORRECT':'❌ WRONG'}</div>
+      <div class="ri-q">${q.q}</div>
+      ${!isCorrect?`<div class="ri-your">Your answer: ${userAns}) ${testState.answers[q.id]!=null?q.opts[testState.answers[q.id]]:'Not answered'}</div>`:''}
+      ${!isCorrect?`<div class="ri-correct">Correct answer: ${['A','B','C','D'][q.ans]}) ${q.opts[q.ans]}</div>`:''}
+    </div>`;
+  }).join('');
+
+  document.getElementById('testContainer').innerHTML=`
+    <div class="result-card" style="--pct:${ringPct}">
+      <div class="score-ring"><div class="score-num">${correct}/${total}</div></div>
+      <div class="score-label" style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:${pct>=70?'var(--green)':pct>=50?'var(--yellow)':'var(--red)'}">
+        ${pct>=70?'Excellent! 🎉':pct>=50?'Good effort! 💪':'Keep practicing! 📚'}
+      </div>
+      <div class="result-stats">
+        <div class="rstat"><div class="v" style="color:var(--green)">${correct}</div><div class="l">Correct</div></div>
+        <div class="rstat"><div class="v" style="color:var(--red)">${total-correct}</div><div class="l">Wrong</div></div>
+        <div class="rstat"><div class="v" style="color:var(--accent)">${pct}%</div><div class="l">Score</div></div>
+      </div>
+      <div style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:1rem;">
+        <button class="btn-secondary" onclick="showTestStart(false)">🔄 New Test</button>
+        ${wrongIds.length>0?`<button class="btn-secondary" style="border-color:var(--accent2);color:var(--accent2)" onclick="showTestStart(true)">🔁 Retry Wrong (${wrongIds.length})</button>`:''}
+      </div>
+    </div>
+    <h3 style="font-family:'Syne',sans-serif;margin-bottom:1rem;font-size:1rem;">Review All Answers</h3>
+    <div class="result-list">${resultItems}</div>`;
+}
+
+// =====================================================================
+// NAVIGATION
+// =====================================================================
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  if(name==='test' && !testState.started){
+    showTestStart(false);
+  }
+}
+
+function toggleTopic(header){
+  header.classList.toggle('open');
+  const body=header.nextElementSibling;
+  body.classList.toggle('open');
+}
+</script>
+</body>
+</html>
